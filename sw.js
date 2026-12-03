@@ -1,4 +1,4 @@
-const CACHE = 'alexander-dashboard-shell-v3';
+const CACHE = 'alexander-dashboard-shell-v4';
 const SHELL = ['/', '/index.html', '/calendar-view.js', '/manifest.webmanifest', '/icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
