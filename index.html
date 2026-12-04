@@ -20,6 +20,13 @@
   function render(d) {
     host.replaceChildren();
     document.getElementById('tripUnlockBox').hidden=true;
+    if(d.revision!==2){
+      const stale=entry('div','');stale.className='card';
+      stale.append(entry('p','Det här är en äldre sparad resplan. Hämta den nya innan du använder tiderna.'));
+      const refresh=entry('button','Hämta uppdaterad resplan');refresh.type='button';refresh.className='back-btn';
+      refresh.onclick=()=>{document.getElementById('tripUnlockBox').hidden=false;document.getElementById('tripError').textContent='Ange samma reskod för att uppdatera planen.';document.getElementById('tripCode').focus();};
+      stale.append(refresh);host.append(stale);
+    }
     for(const [name, lines] of d.days){
       const card=entry('div','');card.className='card';card.append(entry('h3',name));
       const list=entry('ul','');for(const line of lines)list.append(entry('li',line));card.append(list);host.append(card);

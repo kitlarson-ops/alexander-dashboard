@@ -22,7 +22,18 @@ module.exports = (req, res) => {
     return res.status(401).json({error:'invalid_code'});
   }
   try {
-    return res.status(200).json(JSON.parse(payload));
+    const guide = JSON.parse(payload);
+    const correction = process.env.ALEX_STOCKHOLM_GUIDE_LINE_UPDATE;
+    if (correction) {
+      const { old: oldLine, newer } = JSON.parse(correction);
+      const lines = guide.days?.[0]?.[1];
+      if (typeof oldLine !== 'string' || typeof newer !== 'string' || !Array.isArray(lines)) throw new Error('invalid correction');
+      const i = lines.indexOf(oldLine);
+      if (i < 0 || lines.lastIndexOf(oldLine) !== i) throw new Error('unmatched correction');
+      lines[i] = newer;
+      guide.revision = 2;
+    }
+    return res.status(200).json(guide);
   } catch {
     return res.status(503).json({error:'unavailable'});
   }
