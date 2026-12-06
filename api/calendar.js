@@ -53,6 +53,8 @@ export default async function handler(req, res) {
     if (!alex) return fail(404, 'calendar_not_found', 'Alexander calendar not found');
     const school = calendars.find(x => /^waldorf school$/i.test(x.summary || ''));
     if (!school) return fail(502, 'school_calendar_not_found', 'Waldorf School calendar not found; snapshot incomplete');
+    // Trip details belong in the family’s locked guide or Google Calendar, not this public feed.
+    const isPrivateTrip = e => e.visibility === 'private' && /stockholm.*res/i.test(e.summary || '');
     const getEvents = async cal => {
       if (!cal || now >= new Date(TERM_END)) return [];
       const params = new URLSearchParams({ timeMin: now.toISOString(), timeMax: new Date(TERM_END).toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: '100', timeZone: 'Europe/Stockholm' });
@@ -60,7 +62,8 @@ export default async function handler(req, res) {
       return items.filter(e => e.status !== 'cancelled').map(e => ({
         id: e.id, iCalUID: e.iCalUID, title: e.summary || 'Kalenderhändelse',
         start: e.start?.dateTime || e.start?.date, end: e.end?.dateTime || e.end?.date,
-        location: e.location || '', description: e.description || '', allDay: !!e.start?.date
+        location: isPrivateTrip(e) ? '' : (e.location || ''),
+        description: isPrivateTrip(e) ? 'Se skolans senaste besked och den låsta resplanen. Tiden för hemresans skjuts behöver bekräftas.' : (e.description || ''), allDay: !!e.start?.date
       }));
     };
     const [events, schoolEvents] = await Promise.all([getEvents(alex), getEvents(school)]);
